@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scarborough Swim Check</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e0f2fe;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .status {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .good { background:#dcfce7; color:#166534; }
+    .bad { background:#fee2e2; color:#991b1b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Scarborough Swim Check</h1>
+    <p>Live marine conditions</p>
+
+    <div id="conditions">Loading…</div>
+    <div id="status" class="status"></div>
+  </div>
+
+<script>
+const LAT = -31.895;
+const LON = 115.757;
+
+fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_period,wind_speed&timezone=Australia/Perth`)
+  .then(r => r.json())
+  .then(d => {
+    const wave = d.hourly.wave_height[0];
+    const period = d.hourly.wave_period[0];
+    const wind = d.hourly.wind_speed[0];
+
+    document.getElementById('conditions').innerHTML = `
+      🌊 Wave height: <b>${wave.toFixed(1)} m</b><br>
+      ⏱️ Wave period: <b>${period.toFixed(0)} s</b><br>
+      💨 Wind speed: <b>${wind.toFixed(0)} km/h</b>
+    `;
+
+    const good = wave <= 0.8 && wind <= 15 && period <= 10;
+    const status = document.getElementById('status');
+    status.textContent = good ? '✅ Good for swimming' : '⚠️ Not great for swimming';
+    status.className = `status ${good ? 'good' : 'bad'}`;
+  })
+  .catch(() => {
+    document.getElementById('conditions').textContent = 'Unable to load data';
+  });
+</script>
+</body>
+</html>
